@@ -110,6 +110,23 @@ export class PlTooltip extends PlPopover {
         this.reFit(point);
     }
 
+    hasContentBoxSize() {
+        const prevDisplay = this.style.display;
+        const prevVisibility = this.style.visibility;
+        this.style.display = 'block';
+        this.style.visibility = 'hidden';
+
+        try {
+            const style = getComputedStyle(this.$.outerBox);
+            const contentWidth = this.$.outerBox.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+            const contentHeight = this.$.outerBox.clientHeight - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0);
+            return contentWidth > 0 || contentHeight > 0;
+        } finally {
+            this.style.display = prevDisplay;
+            this.style.visibility = prevVisibility;
+        }
+    }
+
     show(node, useContext) {
         if (this._stampedTemplateInstance && this.usedContext !== useContext) {
             this._stampedTemplateInstance.detach();
@@ -126,6 +143,10 @@ export class PlTooltip extends PlPopover {
 
             this.usedContext = useContext;
             this._stampedTemplateInstance = templateInstance;
+        }
+
+        if (!this.hasContentBoxSize()) {
+            return;
         }
 
         super.show(node);
